@@ -1,6 +1,17 @@
+# Web framework
 fastapi
+
+# ASGI server
 uvicorn[standard]
+
+# Data validation
 pydantic
-sqlalchemy
+
+# Database ORM
+sqlalchemy>=2.0.45
+
+# Environment variables
 python-dotenv
+
+# HTML templates
 jinja2

@@ -41,3 +41,6 @@ dist/
 *.db
 *.sqlite
 *.sqlite3
+
+
+demo.c
