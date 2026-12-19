@@ -1,15 +1,15 @@
-from fastapi import FastAPI, HTTPException, Request, status,Depends
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
-from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi import FastAPI, HTTPException, Request, status,Depends #type: ignore
+from fastapi.exceptions import RequestValidationError #type: ignore
+from fastapi.responses import JSONResponse #type: ignore
+from fastapi.staticfiles import StaticFiles #type: ignore
+from fastapi.templating import Jinja2Templates #type: ignore
+from starlette.exceptions import HTTPException as StarletteHTTPException #type: ignore
 
 from schema import PostCreate,PostResponse,UserResponse,UserCreate
-from typing import Annotated
+from typing import Annotated #used for type hinting with dependencies, replaced it with db: Session= Depends(get_db)
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import select #type: ignore
+from sqlalchemy.orm import Session #type: ignore
 
 import models
 from database import Base,engine, get_db
@@ -25,10 +25,10 @@ app.mount("/media", StaticFiles(directory="media"), name="media")
 
 templates = Jinja2Templates(directory="templates")
 
-
+########################################Get Routes########################################
 @app.get("/", include_in_schema=False, name="home")
 @app.get("/posts", include_in_schema=False, name="posts")
-def home(request: Request, db: Annotated[Session, Depends(get_db)]):
+def home(request: Request, db: Session = Depends(get_db)):
     result = db.execute(select(models.Post))
     posts = result.scalars().all()
     return templates.TemplateResponse(
@@ -39,7 +39,7 @@ def home(request: Request, db: Annotated[Session, Depends(get_db)]):
 
 
 @app.get("/posts/{post_id}", include_in_schema=False)
-def post_page(request: Request, post_id: int, db: Annotated[Session, Depends(get_db)]):
+def post_page(request: Request, post_id: int, db: Session = Depends(get_db)):
     result = db.execute(select(models.Post).where(models.Post.id == post_id))
     post = result.scalars().first()
     if post:
@@ -52,19 +52,14 @@ def post_page(request: Request, post_id: int, db: Annotated[Session, Depends(get
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
 
 
+
 @app.get("/users/{user_id}/posts", include_in_schema=False, name="user_posts")
-def user_posts_page(
-    request: Request,
-    user_id: int,
-    db: Annotated[Session, Depends(get_db)],
-):
+def user_posts_page(request : Request, user_id : int, db: Session = Depends(get_db)):
     result = db.execute(select(models.User).where(models.User.id == user_id))
     user = result.scalars().first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="User not found")
+    
     result = db.execute(select(models.Post).where(models.Post.user_id == user_id))
     posts = result.scalars().all()
     return templates.TemplateResponse(
@@ -72,14 +67,10 @@ def user_posts_page(
         "user_posts.html",
         {"posts": posts, "user": user, "title": f"{user.username}'s Posts"},
     )
+##############################Post Routes########################################
 
-
-@app.post(
-    "/api/users",
-    response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED,
-)
-def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
+@app.post("/api/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+def create_user(user: UserCreate, db: Session = Depends(get_db)):
     result = db.execute(
         select(models.User).where(models.User.username == user.username),
     )
@@ -109,7 +100,7 @@ def create_user(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
 
 
 @app.get("/api/users/{user_id}", response_model=UserResponse)
-def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
+def get_user(user_id: int, db: Session = Depends(get_db)):
     result = db.execute(
         select(models.User).where(models.User.id == user_id),
     )
@@ -120,7 +111,7 @@ def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
 
 
 @app.get("/api/users/{user_id}/posts", response_model=list[PostResponse])
-def get_user_posts(user_id: int, db: Annotated[Session, Depends(get_db)]):
+def get_user_posts(user_id: int, db: Session = Depends(get_db)):
     result = db.execute(select(models.User).where(models.User.id == user_id))
     user = result.scalars().first()
     if not user:
@@ -134,18 +125,14 @@ def get_user_posts(user_id: int, db: Annotated[Session, Depends(get_db)]):
 
 
 @app.get("/api/posts", response_model=list[PostResponse])
-def get_posts(db: Annotated[Session, Depends(get_db)]):
+def get_posts(db: Session = Depends(get_db)):
     result = db.execute(select(models.Post))
     posts = result.scalars().all()
     return posts
 
 
-@app.post(
-    "/api/posts",
-    response_model=PostResponse,
-    status_code=status.HTTP_201_CREATED,
-)
-def create_post(post: PostCreate, db: Annotated[Session, Depends(get_db)]):
+@app.post("/api/posts",response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+def create_post(post: PostCreate, db: Session = Depends(get_db)):
     result = db.execute(select(models.User).where(models.User.id == post.user_id))
     user = result.scalars().first()
     if not user:
@@ -163,14 +150,18 @@ def create_post(post: PostCreate, db: Annotated[Session, Depends(get_db)]):
     db.refresh(new_post)
     return new_post
 
-
 @app.get("/api/posts/{post_id}", response_model=PostResponse)
-def get_post(post_id: int, db: Annotated[Session, Depends(get_db)]):
+def get_post(post_id: int, db: Session = Depends(get_db)):
     result = db.execute(select(models.Post).where(models.Post.id == post_id))
     post = result.scalars().first()
     if post:
         return post
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+
+
+
+######################################Exception Handlers########################################
+
 
 
 @app.exception_handler(StarletteHTTPException)
