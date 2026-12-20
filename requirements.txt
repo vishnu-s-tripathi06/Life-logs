@@ -5,7 +5,10 @@ fastapi
 uvicorn[standard]
 
 # Data validation
-pydantic
+pydantic 
+
+#Email Validation
+email-validator
 
 # Database ORM
 sqlalchemy>=2.0.45
@@ -15,3 +18,9 @@ python-dotenv
 
 # HTML templates
 jinja2
+
+#For async 
+aiosqlite
+
+#For sqlite async mode
+greenlet
