@@ -1,7 +1,9 @@
 services:
+
   backend:
+    image: life-logs
     build: .
-    container_name: life-logs-container
+    container_name: cont
     ports:
       - "8000:8000"
     volumes:

@@ -24,3 +24,9 @@ aiosqlite
 
 #For sqlite async mode
 greenlet
+#for authorization
+pwdlib[argon2]
+PyJWT
+pydantic-settings
+python-multipart
+pillow

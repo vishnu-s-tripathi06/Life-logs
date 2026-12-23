@@ -45,4 +45,6 @@ dist/
 
 demo.c
 rough.py
+:memory
+media/
 

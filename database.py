@@ -1,11 +1,13 @@
 #database.py
 from sqlalchemy.ext.asyncio import AsyncSession,async_sessionmaker,create_async_engine  #type:ignore
 from sqlalchemy.orm import DeclarativeBase  #type:ignore
+from sqlalchemy import StaticPool
 
 from dotenv import load_dotenv  #type:ignore
 import os
 
-SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///./blog.db"
+#SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///./blog.db"
+SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 # SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 
 # load_dotenv()  
@@ -15,6 +17,7 @@ SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///./blog.db"
 engine = create_async_engine(
     SQLALCHEMY_DATABASE_URL,
     connect_args={"check_same_thread": False},
+     poolclass=StaticPool,
 )
 
 AsyncSessionLocal = async_sessionmaker(
